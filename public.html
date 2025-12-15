@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini CRM - Lead Capture</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", Arial, sans-serif;
+      color: #0f172a;
+    }
+    body {
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 32px;
+      background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 50%, #0891b2 100%);
+      background-attachment: fixed;
+    }
+    .card {
+      width: min(800px, 100%);
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.1);
+      padding: 40px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.2);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+      font-weight: 700;
+      color: #0c4a6e;
+    }
+    p.sub {
+      margin: 0 0 24px;
+      color: #64748b;
+      font-size: 15px;
+    }
+    .nav-links {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 100%);
+      color: white;
+      text-decoration: none;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(14, 165, 233, 0.3);
+    }
+    .nav-link:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(14, 165, 233, 0.4);
+      background: linear-gradient(135deg, #0284c7 0%, #0891b2 100%);
+    }
+    form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-weight: 600;
+      color: #1e293b;
+      font-size: 14px;
+    }
+    input, select, textarea {
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font: inherit;
+      background: #fff;
+      transition: all 0.3s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #0ea5e9;
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+      transform: translateY(-1px);
+    }
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+      grid-column: 1 / -1;
+    }
+    button {
+      margin-top: 8px;
+      grid-column: 1 / -1;
+      padding: 16px 24px;
+      background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 100%);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(14, 165, 233, 0.3);
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(14, 165, 233, 0.4);
+      background: linear-gradient(135deg, #0284c7 0%, #0891b2 100%);
+    }
+    button:active {
+      transform: translateY(0);
+    }
+    .status {
+      margin-top: 20px;
+      padding: 16px 20px;
+      border-radius: 12px;
+      font-weight: 600;
+      display: none;
+      animation: slideIn 0.3s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .status.success {
+      display: block;
+      background: linear-gradient(135deg, #ecfdf3 0%, #d1fae5 100%);
+      color: #166534;
+      border: 2px solid #bbf7d0;
+      box-shadow: 0 4px 15px rgba(22, 101, 52, 0.2);
+    }
+    .status.error {
+      display: block;
+      background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+      color: #991b1b;
+      border: 2px solid #fecdd3;
+      box-shadow: 0 4px 15px rgba(153, 27, 27, 0.2);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+      color: #0c4a6e;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 8px;
+      box-shadow: 0 2px 8px rgba(14, 165, 233, 0.15);
+    }
+    small {
+      color: #64748b;
+      font-size: 13px;
+      display: block;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Mini-CRM Lead Capture</h1>
+    <p class="sub">Submit a new lead for the sales pipeline. Updates are instantly visible to staff and in the insights view.</p>
+    <div class="nav-links">
+    </div>
+
+
+    <form id="lead-form">
+      <label>
+        Full name *
+        <input id="name" name="name" autocomplete="name" required />
+      </label>
+      <label>
+        Work email *
+        <input id="email" name="email" type="email" autocomplete="email" required />
+      </label>
+      <label>
+        Company *
+        <input id="company" name="company" autocomplete="organization" required />
+      </label>
+      <label>
+        Deal value (€) *
+        <input id="value" name="value" type="number" min="0" step="100" required />
+      </label>
+      <label>
+        Current stage *
+        <select id="stage" name="stage" required>
+          <option value="New">New</option>
+          <option value="Contacted">Contacted</option>
+          <option value="Qualified">Qualified</option>
+          <option value="Proposal">Proposal</option>
+          <option value="Won">Won</option>
+          <option value="Lost">Lost</option>
+        </select>
+      </label>
+      <label>
+        Notes / context
+        <textarea id="notes" name="notes" placeholder="Pain points, timeline, budget, source..."></textarea>
+      </label>
+      <button type="submit">Submit lead</button>
+    </form>
+    <div id="status" class="status"></div>
+   
+  </div>
+
+  <!-- Firebase compat SDKs for simplicity -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script>
+    // Firebase project configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyDM0q2njqGou9OjZ8OKL9AZfMhDjTc6hE4",
+      authDomain: "mini-crm-lead-capture.firebaseapp.com",
+      projectId: "mini-crm-lead-capture",
+      storageBucket: "mini-crm-lead-capture.firebasestorage.app",
+      messagingSenderId: "232720522562",
+      appId: "1:232720522562:web:43941b651b8598b93e3cdb",
+      measurementId: "G-D580N21CNF"
+    };
+
+    function ensureConfig(config) {
+      const placeholder = Object.values(config || {}).some((v) => typeof v === "string" && v.includes("YOUR_PROJECT_ID"));
+      if (placeholder) {
+        alert("Please replace firebaseConfig placeholders with your Firebase project credentials before using this page.");
+        throw new Error("Firebase config not set");
+      }
+    }
+
+    ensureConfig(firebaseConfig);
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const form = document.getElementById("lead-form");
+    const statusEl = document.getElementById("status");
+
+    const showStatus = (message, type) => {
+      statusEl.textContent = message;
+      statusEl.className = `status ${type}`;
+    };
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      showStatus("", "");
+
+      const name = form.name.value.trim();
+      const email = form.email.value.trim();
+      const company = form.company.value.trim();
+      const value = parseFloat(form.value.value);
+      const stage = form.stage.value;
+      const notes = form.notes.value.trim();
+
+      if (!name || !email || !company || Number.isNaN(value)) {
+        showStatus("Please complete required fields.", "error");
+        return;
+      }
+
+      try {
+        await db.collection("leads").add({
+          name,
+          email,
+          company,
+          value,
+          stage,
+          notes,
+          source: "public_form",
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        form.reset();
+        form.stage.value = "New";
+        showStatus("Lead submitted. The team can now triage it in real time.", "success");
+      } catch (err) {
+        console.error(err);
+        showStatus("Could not submit lead. Check your Firebase config.", "error");
+      }
+    });
+  </script>
+</body>
+</html>
+

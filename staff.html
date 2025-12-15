@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini CRM - Staff Dashboard</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root { 
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", Arial, sans-serif; 
+      color: #0f172a; 
+      background: #f1f5f9;
+      min-height: 100vh;
+    }
+    body { 
+      margin: 0; 
+      padding: 28px; 
+      background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 50%, #0891b2 100%);
+      background-attachment: fixed;
+    }
+    .shell { max-width: 1400px; margin: 0 auto; }
+    .card {
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.1);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 25px 70px rgba(0, 0, 0, 0.2); }
+    header { 
+      display: flex; 
+      justify-content: space-between; 
+      gap: 20px; 
+      flex-wrap: wrap; 
+      align-items: center; 
+      margin-bottom: 24px; 
+    }
+    h1 { 
+      margin: 0; 
+      font-size: 32px; 
+      font-weight: 700;
+      color: #0c4a6e;
+    }
+    .nav-links {
+      display: flex;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 100%);
+      color: white;
+      text-decoration: none;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(14, 165, 233, 0.3);
+    }
+    .nav-link:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(14, 165, 233, 0.4);
+      background: linear-gradient(135deg, #0284c7 0%, #0891b2 100%);
+    }
+    .tag { 
+      background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); 
+      color: #0c4a6e; 
+      padding: 8px 14px; 
+      border-radius: 999px; 
+      font-weight: 600; 
+      font-size: 13px;
+      box-shadow: 0 2px 8px rgba(14, 165, 233, 0.15);
+    }
+    .login-box { 
+      display: flex; 
+      gap: 12px; 
+      align-items: center; 
+      flex-wrap: wrap; 
+    }
+    .login-form { 
+      display: flex; 
+      flex-direction: column; 
+      gap: 12px; 
+      min-width: 250px;
+    }
+    .login-form input { 
+      padding: 12px 16px; 
+      border-radius: 12px; 
+      border: 2px solid #e2e8f0; 
+      font: inherit; 
+      background: #fff; 
+      width: 100%; 
+      transition: all 0.3s ease;
+    }
+    .login-form input:focus { 
+      outline: none; 
+      border-color: #0ea5e9; 
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+      transform: translateY(-1px);
+    }
+    button { 
+      padding: 12px 20px; 
+      border-radius: 12px; 
+      border: none; 
+      cursor: pointer; 
+      font-weight: 700; 
+      font-size: 14px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+    .primary { 
+      background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 100%); 
+      color: #fff; 
+    }
+    .primary:hover { 
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(14, 165, 233, 0.4);
+      background: linear-gradient(135deg, #0284c7 0%, #0891b2 100%);
+    }
+    .primary:active { transform: translateY(0); }
+    .secondary { 
+      background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%); 
+      color: #0f172a; 
+    }
+    .secondary:hover { 
+      background: linear-gradient(135deg, #cbd5e1 0%, #94a3b8 100%);
+      transform: translateY(-2px);
+    }
+    .hidden { display: none; }
+    .credentials-box { 
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); 
+      border: 2px solid #f59e0b; 
+      border-radius: 16px; 
+      padding: 20px; 
+      margin-top: 20px;
+      box-shadow: 0 8px 25px rgba(245, 158, 11, 0.2);
+    }
+    .credentials-box h3 { 
+      margin: 0 0 12px; 
+      color: #92400e; 
+      font-size: 18px; 
+      font-weight: 700;
+    }
+    .credentials-box p { 
+      margin: 8px 0; 
+      color: #78350f; 
+      font-weight: 600; 
+    }
+    .credentials-box code { 
+      background: rgba(255, 255, 255, 0.8); 
+      padding: 6px 12px; 
+      border-radius: 8px; 
+      font-family: 'Courier New', monospace;
+      font-weight: 700;
+      color: #92400e;
+    }
+    .user-info { 
+      display: flex; 
+      align-items: center; 
+      gap: 16px; 
+      flex-wrap: wrap;
+    }
+    .user-info span { 
+      color: #475569; 
+      font-weight: 600; 
+      padding: 8px 16px;
+      background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+      border-radius: 12px;
+    }
+    .tag.success { 
+      background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); 
+      color: #166534; 
+      box-shadow: 0 2px 8px rgba(22, 101, 52, 0.2);
+    }
+    table { 
+      width: 100%; 
+      border-collapse: collapse; 
+      margin-top: 20px; 
+    }
+    th, td { 
+      text-align: left; 
+      padding: 16px; 
+      border-bottom: 1px solid #e2e8f0; 
+      vertical-align: top; 
+    }
+    th { 
+      background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); 
+      font-size: 14px; 
+      color: #475569; 
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    tr { transition: background 0.2s ease; }
+    tr:hover td { 
+      background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); 
+    }
+    select, input[type="number"], textarea {
+      width: 100%; 
+      box-sizing: border-box; 
+      padding: 10px 14px; 
+      border: 2px solid #e2e8f0;
+      border-radius: 10px; 
+      font: inherit; 
+      background: #fff;
+      transition: all 0.3s ease;
+    }
+    select:focus, input[type="number"]:focus, textarea:focus {
+      outline: none;
+      border-color: #0ea5e9;
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+    }
+    textarea { 
+      min-height: 80px; 
+      resize: vertical; 
+    }
+    .status-chip { 
+      display: inline-flex; 
+      align-items: center; 
+      gap: 6px; 
+      padding: 8px 14px; 
+      border-radius: 999px; 
+      font-weight: 700; 
+      font-size: 12px;
+      margin-top: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    .New { background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); color: #075985; }
+    .Contacted { background: linear-gradient(135deg, #fef9c3 0%, #fef08a 100%); color: #854d0e; }
+    .Qualified { background: linear-gradient(135deg, #ecfeff 0%, #cffafe 100%); color: #0e7490; }
+    .Proposal { background: linear-gradient(135deg, #f5f3ff 0%, #e9d5ff 100%); color: #6b21a8; }
+    .Won { background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); color: #166534; }
+    .Lost { background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); color: #991b1b; }
+    .meta { color: #64748b; font-size: 13px; }
+    .message { 
+      margin-top: 16px; 
+      padding: 14px 18px; 
+      border-radius: 12px; 
+      display: none; 
+      animation: slideIn 0.3s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .message.ok { 
+      display: block; 
+      background: linear-gradient(135deg, #ecfdf3 0%, #d1fae5 100%); 
+      color: #166534; 
+      border: 2px solid #bbf7d0;
+      box-shadow: 0 4px 15px rgba(22, 101, 52, 0.2);
+    }
+    .message.err { 
+      display: block; 
+      background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); 
+      color: #991b1b; 
+      border: 2px solid #fecdd3;
+      box-shadow: 0 4px 15px rgba(153, 27, 27, 0.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div>
+        <h1>Staff Pipeline Dashboard</h1>
+        <div class="tag" id="auth-status">Protected with Firebase Authentication</div>
+        <p class="meta">Manage leads in real time. All changes are pushed via Firestore snapshots.</p>
+        <div class="nav-links">
+          <a href="insights.html" class="nav-link">📊 View Insights</a>
+        </div>
+      </div>
+      <div id="login-box" class="login-box">
+        <div class="login-form" id="login-form">
+          <input type="email" id="email" placeholder="Email / Username" required />
+          <input type="password" id="password" placeholder="Password" required />
+          <button class="primary" id="login-btn">Sign In</button>
+        </div>
+        <div class="user-info hidden" id="user-info">
+          <span id="user-email"></span>
+          <button class="secondary" id="logout-btn">Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="locked-overlay" class="card">
+      <p><strong>Protected view.</strong> Sign in with Firebase Authentication to access the staff dashboard.</p>
+      <div class="credentials-box">
+        <h3>🔐 Login Credentials</h3>
+        <p>Email/Username: <code>staff@minicrm.com</code></p>
+        <p>Password: <code>staff123</code></p>
+      </div>
+    </div>
+
+    <div id="app" class="card hidden">
+      <div id="flash" class="message"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Lead</th>
+            <th>Stage</th>
+            <th>Value (€)</th>
+            <th>Notes / Next step</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="lead-rows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script>
+    // Firebase project configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyDM0q2njqGou9OjZ8OKL9AZfMhDjTc6hE4",
+      authDomain: "mini-crm-lead-capture.firebaseapp.com",
+      projectId: "mini-crm-lead-capture",
+      storageBucket: "mini-crm-lead-capture.firebasestorage.app",
+      messagingSenderId: "232720522562",
+      appId: "1:232720522562:web:43941b651b8598b93e3cdb",
+      measurementId: "G-D580N21CNF"
+    };
+    function ensureConfig(config) {
+      const placeholder = Object.values(config || {}).some((v) => typeof v === "string" && v.includes("YOUR_PROJECT_ID"));
+      if (placeholder) {
+        alert("Replace firebaseConfig placeholders with your Firebase project credentials before using the staff dashboard.");
+        throw new Error("Firebase config not set");
+      }
+    }
+
+    ensureConfig(firebaseConfig);
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    const app = document.getElementById("app");
+    const rowsEl = document.getElementById("lead-rows");
+    const flash = document.getElementById("flash");
+    const loginForm = document.getElementById("login-form");
+    const userInfo = document.getElementById("user-info");
+    const userEmail = document.getElementById("user-email");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const loginBtn = document.getElementById("login-btn");
+    const logoutBtn = document.getElementById("logout-btn");
+    const lockedOverlay = document.getElementById("locked-overlay");
+    const authStatus = document.getElementById("auth-status");
+
+    const stages = ["New", "Contacted", "Qualified", "Proposal", "Won", "Lost"];
+
+    function showFlash(msg, ok = true) {
+      flash.textContent = msg;
+      flash.className = ok ? "message ok" : "message err";
+      setTimeout(() => { flash.className = "message"; }, 2600);
+    }
+
+    function updateUI(user) {
+      if (user) {
+        loginForm.classList.add("hidden");
+        userInfo.classList.remove("hidden");
+        userEmail.textContent = user.email;
+        authStatus.textContent = `Signed in as ${user.email}`;
+        authStatus.className = "tag success";
+        app.classList.remove("hidden");
+        lockedOverlay.classList.add("hidden");
+        subscribeLeads();
+        attachEvents();
+      } else {
+        loginForm.classList.remove("hidden");
+        userInfo.classList.add("hidden");
+        authStatus.textContent = "Protected with Firebase Authentication";
+        authStatus.className = "tag";
+        app.classList.add("hidden");
+        lockedOverlay.classList.remove("hidden");
+      }
+    }
+
+    // Listen for auth state changes
+    auth.onAuthStateChanged((user) => {
+      updateUI(user);
+    });
+
+    // Login handler
+    loginBtn.addEventListener("click", async () => {
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!email || !password) {
+        showFlash("Please enter both email and password.", false);
+        return;
+      }
+
+      try {
+        loginBtn.disabled = true;
+        loginBtn.textContent = "Signing in...";
+        await auth.signInWithEmailAndPassword(email, password);
+        showFlash("Signed in successfully.");
+        passwordInput.value = "";
+      } catch (err) {
+        console.error(err);
+        let msg = "Sign in failed. ";
+        if (err.code === "auth/user-not-found") {
+          msg += "User not found. Create the account in Firebase Console first.";
+        } else if (err.code === "auth/wrong-password") {
+          msg += "Incorrect password.";
+        } else if (err.code === "auth/invalid-email") {
+          msg += "Invalid email format.";
+        } else {
+          msg += err.message;
+        }
+        showFlash(msg, false);
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Sign In";
+      }
+    });
+
+    // Logout handler
+    logoutBtn.addEventListener("click", async () => {
+      try {
+        await auth.signOut();
+        showFlash("Signed out successfully.");
+      } catch (err) {
+        console.error(err);
+        showFlash("Sign out failed.", false);
+      }
+    });
+
+    // Allow Enter key to submit login
+    emailInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") loginBtn.click();
+    });
+    passwordInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") loginBtn.click();
+    });
+
+    function renderRow(id, data) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>
+          <div><strong>${data.name || "—"}</strong></div>
+          <div class="meta">${data.email || ""}</div>
+          <div class="meta">${data.company || ""}</div>
+          <div class="meta">Updated: ${data.updatedAt?.toDate ? data.updatedAt.toDate().toLocaleString() : "—"}</div>
+        </td>
+        <td>
+          <select data-id="${id}" data-field="stage">
+            ${stages.map(s => `<option value="${s}" ${s === data.stage ? "selected" : ""}>${s}</option>`).join("")}
+          </select>
+          <div class="status-chip ${data.stage || "New"}">${data.stage || "New"}</div>
+        </td>
+        <td>
+          <input type="number" min="0" step="100" value="${data.value || 0}" data-id="${id}" data-field="value" />
+        </td>
+        <td>
+          <textarea data-id="${id}" data-field="notes" placeholder="Latest notes, blockers, next step...">${data.notes || ""}</textarea>
+        </td>
+        <td>
+          <button class="primary" data-id="${id}" data-action="save">Save</button>
+        </td>
+      `;
+      return tr;
+    }
+
+    async function saveLead(id) {
+      const stage = document.querySelector(`select[data-id="${id}"][data-field="stage"]`)?.value;
+      const value = parseFloat(document.querySelector(`input[data-id="${id}"][data-field="value"]`)?.value);
+      const notes = document.querySelector(`textarea[data-id="${id}"][data-field="notes"]`)?.value.trim();
+
+      if (!stage || Number.isNaN(value)) {
+        showFlash("Stage and value are required.", false);
+        return;
+      }
+      try {
+        await db.collection("leads").doc(id).update({
+          stage,
+          value,
+          notes,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        showFlash("Lead updated.");
+      } catch (err) {
+        console.error(err);
+        showFlash("Update failed. Check Firebase config.", false);
+      }
+    }
+
+    function attachEvents() {
+      rowsEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-action='save']");
+        if (btn) saveLead(btn.dataset.id);
+      });
+    }
+
+    function subscribeLeads() {
+      db.collection("leads").orderBy("updatedAt", "desc").onSnapshot((snap) => {
+        rowsEl.innerHTML = "";
+        if (snap.empty) {
+          rowsEl.innerHTML = `<tr><td colspan="5" class="meta">No leads yet. Capture one via public page.</td></tr>`;
+          return;
+        }
+        snap.forEach((doc) => rowsEl.appendChild(renderRow(doc.id, doc.data())));
+      }, (err) => {
+        console.error("Firestore subscription error:", err);
+        if (err.code === "permission-denied") {
+          showFlash("Permission denied. Check Firestore security rules.", false);
+        } else {
+          showFlash("Error loading leads: " + err.message, false);
+        }
+      });
+    }
+  </script>
+</body>
+</html>
+
